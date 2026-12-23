@@ -1,21 +1,40 @@
 package com.project.ledgerpay.entity;
 
+import jakarta.persistence.*;
+import org.hibernate.annotations.DialectOverride;
+
+import java.time.Instant;
+
+
+@Entity
+@Table(name="wallets")
 public class Wallet {
 
+    @Id
+    @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Long id;
-    private final Long userId;
+
+    @OneToOne(fetch=FetchType.LAZY,optional=false)
+    @JoinColumn(name="user_id",nullable = false,unique = true)
+    private User user;
+
+    @Column(nullable = false)
     private long balance;
 
-    public Wallet(Long userId){
-        this.userId=userId;
-        this.balance=0;
+    @Version
+    private long version;
+
+    @Column(name="created_at",nullable = false,updatable = false)
+    private Instant createdAt= Instant.now();
+
+    protected Wallet(){}
+
+    public Wallet(User user){
+        this.user=user;
     }
 
     public Long getId(){ return id;}
-    public void setId(Long id){this.id=id;}
-
-    public Long getUserId(){return userId;}
-
+    public Long getUserId(){return user.getId();}
     public long getBalance(){return balance;};
     public void setBalance(long balance){this.balance=balance;}
 }
