@@ -1,5 +1,7 @@
 package com.project.ledgerpay.controller;
 
+import com.project.ledgerpay.dto.CreateWalletRequest;
+import com.project.ledgerpay.dto.WalletResponse;
 import com.project.ledgerpay.entity.Wallet;
 import com.project.ledgerpay.service.WalletService;
 import org.springframework.http.HttpStatus;
@@ -17,12 +19,13 @@ public class WalletController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Wallet createWallet(@RequestParam Long userId){
-        return walletService.createWallet(userId);
+    public WalletResponse createWallet(@RequestBody CreateWalletRequest request){
+        return WalletResponse.from(walletService.createWallet(request.userId()));
     }
 
     @GetMapping("/{id}")
-    public Wallet getWallet(@PathVariable Long id){
-        return walletService.getWallet(id);
+    public WalletResponse getWallet(@PathVariable Long id){
+
+        return WalletResponse.from(walletService.getWallet(id));
     }
 }
