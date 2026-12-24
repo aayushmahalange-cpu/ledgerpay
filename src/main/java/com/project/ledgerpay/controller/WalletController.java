@@ -4,6 +4,7 @@ import com.project.ledgerpay.dto.CreateWalletRequest;
 import com.project.ledgerpay.dto.WalletResponse;
 import com.project.ledgerpay.entity.Wallet;
 import com.project.ledgerpay.service.WalletService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,7 +20,7 @@ public class WalletController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public WalletResponse createWallet(@RequestBody CreateWalletRequest request){
+    public WalletResponse createWallet(@Valid @RequestBody CreateWalletRequest request){
         return WalletResponse.from(walletService.createWallet(request.userId()));
     }
 
