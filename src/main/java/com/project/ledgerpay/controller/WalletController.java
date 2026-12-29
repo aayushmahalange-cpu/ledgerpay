@@ -6,11 +6,12 @@ import com.project.ledgerpay.entity.Wallet;
 import com.project.ledgerpay.service.WalletService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-@Tag(name = "Wallets", description = "Create and view wallets")
+@Tag(name = "Wallets", description = "view your wallets")
 @RestController
 @RequestMapping("/api/wallets")
 public class WalletController {
@@ -21,19 +22,10 @@ public class WalletController {
         this.walletService=walletService;
     }
 
-    @Operation(summary = "Create a wallet for an existing user",
-            description = "404 if the user doesn't exist, 409 if they already have a wallet")
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public WalletResponse createWallet(@Valid @RequestBody CreateWalletRequest request){
-        return WalletResponse.from(walletService.createWallet(request.userId()));
-    }
-
-    @Operation(summary = "Get a wallet by id",
-            description = "Balance is in paise: 1050 = ₹10.50. 404 if not found")
-    @GetMapping("/{id}")
-    public WalletResponse getWallet(@PathVariable Long id){
-
-        return WalletResponse.from(walletService.getWallet(id));
+    @Operation(summary = "Get your own wallet",
+            description = "Balance is in paise: 1050 = ₹10.50")
+    @GetMapping("/me")
+    public WalletResponse getWallet(Authentication authentication){
+        return WalletResponse.from(walletService.getMyWallet(authentication.getName()));
     }
 }

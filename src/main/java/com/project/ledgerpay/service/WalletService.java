@@ -15,22 +15,12 @@ import java.util.NoSuchElementException;
 public class WalletService {
 
     private final WalletRepository walletRepository;
-    private final UserRepository userRepository;
 
-    public WalletService(WalletRepository walletRepository,UserRepository userRepository){
+    public WalletService(WalletRepository walletRepository){
         this.walletRepository=walletRepository;
-        this.userRepository=userRepository;
     }
 
-    public Wallet createWallet(Long userId){
-        User user=userRepository.findById(userId).orElseThrow(()->new NotFoundException("User not found: "+userId));
-        if(walletRepository.existsByUser(user)){
-            throw new ConflictException("User already has a wallet");
-        }
-        return walletRepository.save(new Wallet(user));
-    }
-
-    public Wallet getWallet(Long id){
-        return walletRepository.findById(id).orElseThrow(()->new NotFoundException("Wallet not found: "+ id));
+    public Wallet getMyWallet(String email){
+        return walletRepository.findByUserEmail(email).orElseThrow(()->new NotFoundException("Wallet not found"));
     }
 }
