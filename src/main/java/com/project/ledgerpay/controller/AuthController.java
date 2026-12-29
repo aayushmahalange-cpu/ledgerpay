@@ -1,6 +1,8 @@
 package com.project.ledgerpay.controller;
 
 
+import com.project.ledgerpay.dto.LoginRequest;
+import com.project.ledgerpay.dto.LoginResponse;
 import com.project.ledgerpay.dto.RegisterRequest;
 import com.project.ledgerpay.dto.RegisterResponse;
 import com.project.ledgerpay.service.AuthService;
@@ -23,4 +25,10 @@ public class AuthController {
     public RegisterResponse register(@Valid @RequestBody RegisterRequest request){
         return authService.register(request);
     }
+
+    @PostMapping("/login")
+    public LoginResponse login(@Valid @RequestBody LoginRequest request){
+        return authService.login(request);
+    }
+
 }
