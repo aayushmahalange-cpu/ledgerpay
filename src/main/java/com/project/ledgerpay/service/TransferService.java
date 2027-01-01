@@ -1,6 +1,8 @@
 package com.project.ledgerpay.service;
 
 import com.project.ledgerpay.entity.*;
+import com.project.ledgerpay.exception.BadRequestException;
+import com.project.ledgerpay.exception.InsufficientBalanceException;
 import com.project.ledgerpay.exception.NotFoundException;
 import com.project.ledgerpay.repository.LedgerEntryRepository;
 import com.project.ledgerpay.repository.TransferRepository;
@@ -34,6 +36,29 @@ public class TransferService {
         return user;
     }
 
+    @Transactional
+    public Transfer transfer(String email,Long toWalletId,long amount){
+        Long fromWalletId=walletRepository.findIdByUserEmail(email).orElseThrow(()->new NotFoundException("Wallet not found"));
+
+        if(fromWalletId.equals(toWalletId)){
+            throw new BadRequestException("You cannot send money to yourself");
+        }
+
+        if(!walletRepository.existsById(toWalletId) || toWalletId.equals(walletRepository.findSystemWalletId())){
+            throw new NotFoundException("Receiver wallet not found");
+        }
+
+        lockInOrder(fromWalletId,toWalletId);
+        Wallet from=getWallet(fromWalletId);
+        Wallet to =getWallet(toWalletId);
+
+        if(from.getBalance()<amount){
+            throw new InsufficientBalanceException("Insufficient balance");
+        }
+
+        return moveMoney(TransferType.TRANSFER,from,to,amount);
+    }
+
     private void lockInOrder(Long a,Long b){
         lock(Math.min(a,b));
         lock(Math.max(a,b));
@@ -47,7 +72,7 @@ public class TransferService {
         return walletRepository.findById(walletId).orElseThrow(()-> new NotFoundException("Wallet not found"));
     }
 
-    private void moveMoney(TransferType type,Wallet from ,Wallet to,long amount){
+    private Transfer moveMoney(TransferType type,Wallet from ,Wallet to,long amount){
         from.setBalance(Math.subtractExact(from.getBalance(),amount));
         to.setBalance(Math.addExact(to.getBalance(),amount));
 
@@ -55,6 +80,7 @@ public class TransferService {
 
         ledgerEntryRepository.save(new LedgerEntry(from,transfer, EntryType.DEBIT,amount));
         ledgerEntryRepository.save(new LedgerEntry(to,transfer,EntryType.CREDIT,amount));
+        return transfer;
     }
 
 }

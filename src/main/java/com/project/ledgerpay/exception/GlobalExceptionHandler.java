@@ -53,5 +53,17 @@ public class GlobalExceptionHandler {
     public ApiError handleBadCredentials(BadCredentialsException ex){
         return new ApiError(401,"Wrong email or password");
     }
+
+    @ExceptionHandler(BadRequestException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiError handleBadRequest(BadRequestException ex){
+        return new ApiError(400,ex.getMessage());
+    }
+
+    @ExceptionHandler(InsufficientBalanceException.class)
+    @ResponseStatus(HttpStatus.UNPROCESSABLE_CONTENT)
+    public ApiError handleInsufficientBalance(InsufficientBalanceException ex) {
+        return new ApiError(422, ex.getMessage());
+    }
 }
 
