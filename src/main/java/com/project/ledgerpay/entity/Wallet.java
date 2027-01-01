@@ -21,6 +21,9 @@ public class Wallet {
     @Column(nullable = false)
     private long balance;
 
+    @Column(name = "is_system", nullable = false, updatable = false)
+    private boolean systemWallet;
+
     @Version
     private long version;
 
